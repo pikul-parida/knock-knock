@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Birthday Surprise</title>
+<style>
+  :root {
+    --bg1: #fff1f6;
+    --bg2: #fff8f0;
+    --accent1: #ff6f91;
+    --accent2: #ff9bb3;
+    --muted: #6d1b3a;
+    --card: #fff7fb;
+  }
+
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(180deg,#fffafc 0%, #fff2f6 100%);
+    color: var(--muted);
+  }
+
+  .page {
+    max-width: 440px;
+    margin: 20px auto;
+    background: linear-gradient(180deg, var(--card), #fff3f9);
+    border-radius: 24px;
+    box-shadow: 0 10px 30px rgba(159, 32, 66, 0.12);
+    padding: 28px;
+    box-sizing: border-box;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    min-height: 520px;
+    position: relative;
+  }
+
+  .page.active {
+    display: flex;
+  }
+
+  .title {
+    font-size: 22px;
+    font-weight: 800;
+    margin: 6px 0 18px;
+    color: var(--accent1);
+    letter-spacing: 0.2px;
+  }
+
+  .subtitle {
+    font-size: 15px;
+    color: #7a4056;
+    margin-bottom: 18px;
+    line-height: 1.4;
+  }
+
+  .btn-group {
+    display: flex;
+    gap: 20px;
+  }
+
+  button.primary {
+    background: linear-gradient(135deg, var(--accent1), var(--accent2));
+    color: white;
+    border: none;
+    padding: 14px 40px;
+    border-radius: 30px;
+    font-weight: 700;
+    font-size: 18px;
+    cursor: pointer;
+    box-shadow: 0 8px 18px rgba(255, 111, 145, 0.22);
+    min-width: 130px;
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+  }
+
+  button.primary:hover {
+    transform: translateY(-4px) scale(1.03);
+    box-shadow: 0 18px 34px rgba(255, 111, 145, 0.18);
+  }
+
+  button.primary:active {
+    transform: translateY(2px) scale(0.98);
+  }
+
+  #game-canvas {
+    width: 330px;
+    height: 390px;
+    border-radius: 16px;
+    margin-top: 12px;
+    background: linear-gradient(180deg, #fff8fb, #fff0f6);
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.02);
+    touch-action: none;
+  }
+
+  #hearts-counter {
+    margin-top: 12px;
+    font-weight: 700;
+    color: #b81f57;
+  }
+
+  /* Letter overlay page */
+  #letterPage {
+    display: none; /* Hidden initially */
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    background: var(--bg2);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    box-sizing: border-box;
+    text-align: center;
+    flex-direction: column;
+  }
+
+  .letter-wrap {
+    position: relative;
+    max-width: 380px;
+    width: 100%;
+    background: linear-gradient(180deg,#fff,#fff7fb);
+    border-radius: 18px;
+    box-shadow: 0 10px 20px rgba(159,32,66,0.08);
+    padding: 26px;
+    color: #5a2b44;
+    line-height: 1.55;
+    text-align: left;
+    z-index: 10;
+    box-sizing: border-box;
+    margin: auto;
+    overflow: visible;
+  }
+
+  #confetti-canvas {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+    border-radius: 18px;
+  }
+
+  .letter-card h2 {
+    margin: 0 0 10px;
+    color: var(--accent1);
+    font-size: 20px;
+  }
+
+  .letter-card p {
+    margin: 0;
+    font-size: 15px;
+  }
+
+  .closing {
+    margin-top: 18px;
+    font-weight: 700;
+    color: #9f2042;
+    text-align: center;
+  }
+
+  /* Responsive */
+  @media (max-width: 420px) {
+    .page {
+      min-height: 640px;
+      padding: 20px;
+      border-radius: 18px;
+    }
+    #game-canvas {
+      width: 300px;
+      height: 350px;
+    }
+    button.primary {
+      padding: 12px 30px;
+      font-size: 16px;
+      min-width: 110px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div id="page1" class="page active" role="main" aria-live="polite">
+  <div class="title">Hey bbg — will you open this?</div>
+  <div class="subtitle">I made something special for your birthday. Open it? 💖</div>
+  <div class="btn-group" role="group" aria-label="options">
+    <button id="btnYes" class="primary">Yes ✨</button>
+    <button id="btnYesss" class="primary">Yesss 💕</button>
+  </div>
+  <div class="hint" style="margin-top:10px;">Click any button to continue</div>
+</div>
+
+<div id="page2" class="page" role="region" aria-hidden="true">
+  <div class="title">I've a letter for you</div>
+  <div class="subtitle">But first — catch <strong>10 hearts</strong> and avoid the bomb to unlock it</div>
+  <button id="startGameBtn" class="primary">Start Game 🎮</button>
+  <div class="hint" style="margin-top:10px;">Use arrow keys or drag on mobile</div>
+</div>
+
+<div id="gamePage" class="page" role="application" aria-hidden="true">
+  <div class="title">Catch Hearts ❤️ & Avoid Bombs 💣</div>
+  <canvas id="game-canvas" width="360" height="420"></canvas>
+  <div id="hearts-counter">Hearts caught: 0 / 10</div>
+  <div class="hint" style="margin-top:8px">Use ◀︎ ▶︎ or A/D. On mobile drag the kitty.</div>
+</div>
+
+<div id="letterPage" aria-hidden="true" style="display:none; flex;">
+  <div class="letter-wrap">
+    <canvas id="confetti-canvas"></canvas>
+    <div class="letter-card">
+      <h2>Hey bbg</h2>
+      <p>
+        Hello my bbg — happiest birthday to you.<br /><br />
+        I want you to achieve everything. I know I don’t need to wish for that — if you put your mind to something, you’ll achieve it by sheer hard work.<br /><br />
+        When I met you, I thought: bhai kitni awesome h ye — no hichkichahat — talking so flawlessly. Then you said “tu” like friends do, and I fell in love with you (never told you, right? but I bragged at home how I met a unique bandi today).<br /><br />
+        You did the things I never dared. I always thought friendship meant I had to be the giving one — but you taught me it can be different. I was surprised and so happy.<br /><br />
+        I never knew I’d find a friendship so beautiful. So — will you be my friend forever? I mean bff? (I want to go to clubs with you in our 40s, bitch about people in our 80s and so on.)<br /><br />
+        Once again — happy birthday 🎂
+      </p>
+      <div class="closing">When we're together all worries disappear like magic ✨</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const page1 = document.getElementById('page1');
+  const page2 = document.getElementById('page2');
+  const gamePage = document.getElementById('gamePage');
+  const letterPage = document.getElementById('letterPage');
+
+  const btnYes = document.getElementById('btnYes');
+  const btnYesss = document.getElementById('btnYesss');
+  const startGameBtn = document.getElementById('startGameBtn');
+
+  function show(el){
+    el.style.display = 'flex';
+    el.classList.add('active');
+    el.setAttribute('aria-hidden', 'false');
+  }
+  function hide(el){
+    el.style.display = 'none';
+    el.classList.remove('active');
+    el.setAttribute('aria-hidden', 'true');
+  }
+
+  btnYes.addEventListener('click', ()=>{ hide(page1); show(page2); });
+  btnYesss.addEventListener('click', ()=>{ hide(page1); show(page2); });
+  startGameBtn.addEventListener('click', ()=>{ hide(page2); show(gamePage); startGame(); });
+
+  // Game setup
+  const canvas = document.getElementById('game-canvas');
+  const ctx = canvas.getContext('2d');
+  const heartsCounter = document.getElementById('hearts-counter');
+
+  const canvasWidth = canvas.width;
+  const canvasHeight = canvas.height;
+
+  const kittySize = 60;
+  const heartSize = 34;
+  const bombSize = 34;
+  const heartsNeeded = 10;
+
+  const kittyEmoji = '🐱';
+  const heartEmoji = '❤️';
+  const bombEmoji = '💣';
+
+  let kittyX = canvasWidth/2 - kittySize/2;
+  const kittyY = canvasHeight - kittySize - 8;
+
+  let heartsCaught = 0;
+  let gameOver = false;
+
+  let falling = [];
+
+  const keys = {left:false,right:false};
+
+  function randX(max,size){return Math.random()*(max - size);}
+  function clear(){ ctx.clearRect(0,0,canvasWidth,canvasHeight); }
+  function drawKitty(){ ctx.font = `${kittySize}px serif`; ctx.textBaseline='top'; ctx.fillText(kittyEmoji, kittyX, kittyY); }
+
+  function isColliding(obj){
+    const k = {x:kittyX, y:kittyY, w:kittySize, h:kittySize};
+    const o = {x:obj.x, y:obj.y, w:obj.size, h:obj.size};
+    return !(k.x > o.x+o.w || k.x+k.w < o.x || k.y > o.y+o.h || k.y+k.h < o.y);
+  }
+
+  function gameLoop(){
+    if(gameOver) return;
+    clear();
+
+    if(keys.left) kittyX -= 7;
+    if(keys.right) kittyX += 7;
+    kittyX = Math.max(0, Math.min(canvasWidth - kittySize, kittyX));
+
+    if(Math.random() < 0.045) {
+      const type = Math.random() < 0.78 ? 'heart' : 'bomb';
+      falling.push({ x: randX(canvasWidth, heartSize), y:-40, type, size:type==='heart'?heartSize:bombSize, speed: 2+Math.random()*2.2 });
+    }
+
+    for(let i=falling.length-1;i>=0;i--){
+      const f = falling[i];
+      f.y += f.speed;
+      ctx.font = `${f.size}px serif`;
+      ctx.fillText(f.type==='heart'?heartEmoji:bombEmoji, f.x, f.y);
+      if(f.y > canvasHeight + 40){ falling.splice(i,1); continue; }
+      if(isColliding({x:f.x,y:f.y,w:f.size,h:f.size,size:f.size,type:f.type})){
+        if(f.type==='heart'){
+          heartsCaught++;
+          heartsCounter.textContent = `Hearts caught: ${heartsCaught} / ${heartsNeeded}`;
+          falling.splice(i,1);
+          if(heartsCaught >= heartsNeeded){ endGame(true); return; }
+        } else {
+          endGame(false); return;
+        }
+      }
+    }
+
+    drawKitty();
+    requestAnimationFrame(gameLoop);
+  }
+
+  function endGame(win){
+    gameOver = true;
+    if(win){
+      setTimeout(()=>{
+        // alert removed, show letter instead
+        showLetter();
+      }, 300);
+    } else {
+      setTimeout(()=>{
+        alert("Oh no — bomb! Try again.");
+        resetGame();
+      }, 120);
+    }
+  }
+
+  function resetGame(){
+    heartsCaught = 0;
+    heartsCounter.textContent = `Hearts caught: ${heartsCaught} / ${heartsNeeded}`;
+    falling.length = 0;
+    kittyX = canvasWidth/2 - kittySize/2;
+    gameOver = false;
+    requestAnimationFrame(gameLoop);
+  }
+
+  function keyDown(e){
+    if(e.key==='ArrowLeft' || e.key==='a' || e.key==='A') keys.left=true;
+    if(e.key==='ArrowRight' || e.key==='d' || e.key==='D') keys.right=true;
+  }
+  function keyUp(e){
+    if(e.key==='ArrowLeft' || e.key==='a' || e.key==='A') keys.left=false;
+    if(e.key==='ArrowRight' || e.key==='d' || e.key==='D') keys.right=false;
+  }
+
+  let dragging = false;
+  function pointerDown(e){
+    dragging = true;
+    moveKittyToPointer(e);
+    e.preventDefault();
+  }
+  function pointerMove(e){
+    if(!dragging) return;
+    moveKittyToPointer(e);
+    e.preventDefault();
+  }
+  function pointerUp(e){ dragging=false; }
+
+  function moveKittyToPointer(e){
+    const rect = canvas.getBoundingClientRect();
+    const clientX = (e.touches ? e.touches[0].clientX : e.clientX);
+    let x = clientX - rect.left - kittySize/2;
+    kittyX = Math.max(0, Math.min(canvasWidth - kittySize, x));
+  }
+
+  function startGame(){
+    heartsCaught = 0;
+    heartsCounter.textContent = `Hearts caught: ${heartsCaught} / ${heartsNeeded}`;
+    falling.length = 0;
+    gameOver = false;
+    kittyX = canvasWidth/2 - kittySize/2;
+
+    window.addEventListener('keydown', keyDown);
+    window.addEventListener('keyup', keyUp);
+
+    canvas.addEventListener('mousedown', pointerDown);
+    window.addEventListener('mousemove', pointerMove);
+    window.addEventListener('mouseup', pointerUp);
+
+    canvas.addEventListener('touchstart', pointerDown, {passive:false});
+    canvas.addEventListener('touchmove', pointerMove, {passive:false});
+    canvas.addEventListener('touchend', pointerUp, {passive:false});
+
+    gameLoop();
+  }
+
+  function showLetter(){
+    hide(gamePage);
+    show(letterPage);
+    startConfetti();
+  }
+
+  // Confetti code
+  const confettiCanvas = document.getElementById('confetti-canvas');
+  const confettiCtx = confettiCanvas.getContext('2d');
+  const confettiParts = [];
+
+  function resizeConfetti(){
+    confettiCanvas.width = letterPage.clientWidth;
+    confettiCanvas.height = letterPage.clientHeight;
+  }
+
+  function Confetti(x,y,size,vy,angle,color){
+    this.x = x;
+    this.y = y;
+    this.size = size;
+    this.vy = vy;
+    this.angle = angle;
+    this.color = color;
+    this.opacity = 0.8;
+    this.update = function(){
+      this.y += this.vy;
+      this.angle += 0.05;
+      if(this.y > confettiCanvas.height) this.y = -this.size;
+    };
+    this.draw = function(){
+      confettiCtx.save();
+      confettiCtx.translate(this.x,this.y);
+      confettiCtx.rotate(this.angle);
+      confettiCtx.fillStyle = this.color;
+      confettiCtx.globalAlpha = this.opacity;
+      confettiCtx.fillRect(-this.size/2,-this.size/2,this.size,this.size*0.4);
+      confettiCtx.restore();
+    };
+  }
+
+  function createConfetti(){
+    const colors = ['#ff6f91','#ff9bb3','#ffd1d9','#fce1e4','#f7b4bc'];
+    for(let i=0;i<80;i++){
+      confettiParts.push(new Confetti(
+        Math.random()*confettiCanvas.width,
+        Math.random()*confettiCanvas.height,
+        8+Math.random()*6,
+        1+Math.random()*2,
+        Math.random()*Math.PI*2,
+        colors[Math.floor(Math.random()*colors.length)]
+      ));
+    }
+  }
+
+  function confettiLoop(){
+    confettiCtx.clearRect(0,0,confettiCanvas.width,confettiCanvas.height);
+    confettiParts.forEach(p=>{
+      p.update();
+      p.draw();
+    });
+    requestAnimationFrame(confettiLoop);
+  }
+
+  function startConfetti(){
+    resizeConfetti();
+    if(confettiParts.length === 0) createConfetti();
+    confettiLoop();
+  }
+
+  window.addEventListener('resize', ()=>{
+    if(letterPage.style.display !== 'none') resizeConfetti();
+  });
+</script>
+
+</body>
+</html>
